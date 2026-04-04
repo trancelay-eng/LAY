@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMS / AMSTECH · Auditoría térmica dinámica</title>
+  <style>
+    :root {
+      --ams-blue: #0d3b8e;
+      --ams-blue-2: #1f5fbf;
+      --ams-burgundy: #7b1734;
+      --ams-burgundy-2: #9f2447;
+      --bg-soft: #f3f6fb;
+      --text: #1d2433;
+      --card: #ffffff;
+      --ok: #0f8a4b;
+      --warn: #af6f00;
+      --danger: #b42318;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(130deg, #f7f9ff 0%, #f3f6fb 45%, #f8f2f5 100%);
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, var(--ams-blue), var(--ams-burgundy));
+      color: #fff;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 8px 20px rgba(16, 29, 56, 0.25);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 280px;
+    }
+    .logo {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: 0.2px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      opacity: .92;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 22px auto;
+      padding: 0 16px 28px;
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(14, 25, 47, 0.08);
+      border: 1px solid #dbe4f3;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .panel h2 {
+      margin: 0;
+      padding: 14px 16px;
+      background: linear-gradient(95deg, rgba(13,59,142,.08), rgba(123,23,52,.08));
+      border-bottom: 1px solid #dbe4f3;
+      font-size: 1rem;
+    }
+
+    .panel-content { padding: 16px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+    .col-3 { grid-column: span 3; }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    @media (max-width: 900px) {
+      .col-3, .col-4, .col-6, .col-8 { grid-column: span 12; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+      font-weight: 650;
+      color: #2d374f;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      border: 1px solid #c8d5ea;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: .95rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--ams-blue-2);
+      box-shadow: 0 0 0 3px rgba(31,95,191,.15);
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 1000px) { .btn-grid { grid-template-columns: 1fr 1fr; } }
+
+    .btn {
+      cursor: pointer;
+      color: #fff;
+      border: none;
+      font-weight: 650;
+      transition: transform .1s ease, opacity .2s ease;
+      padding: 12px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:hover { opacity: .95; transform: translateY(-1px); }
+    .btn-blue { background: linear-gradient(90deg, var(--ams-blue), var(--ams-blue-2)); }
+    .btn-burgundy { background: linear-gradient(90deg, var(--ams-burgundy), var(--ams-burgundy-2)); }
+
+    .kpi {
+      border: 1px solid #dce4f2;
+      border-radius: 10px;
+      padding: 12px;
+      background: #fbfdff;
+    }
+    .kpi small { display: block; color: #5a657d; }
+    .kpi strong { font-size: 1.25rem; }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .tag {
+      font-size: .78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eef3ff;
+      color: #17315f;
+      border: 1px solid #cfddff;
+    }
+
+    .status-ok { color: var(--ok); font-weight: 700; }
+    .status-warn { color: var(--warn); font-weight: 700; }
+    .status-danger { color: var(--danger); font-weight: 700; }
+
+    .security-note {
+      border: 1px solid #f3d4dc;
+      background: #fff7fa;
+      border-radius: 10px;
+      padding: 12px;
+      color: #5d2135;
+      font-size: .9rem;
+    }
+    .hint {
+      margin-top: 8px;
+      font-size: .82rem;
+      color: #4b556f;
+    }
+
+    canvas {
+      width: 100%;
+      height: 320px;
+      border: 1px solid #d6e1f2;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .note {
+      padding: 10px;
+      border-left: 4px solid var(--ams-burgundy);
+      background: #fff7fa;
+      color: #4f1b2f;
+      border-radius: 8px;
+      font-size: .9rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" id="logoPreview" alt="Logo cliente" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%230d3b8e'/%3E%3Ctext x='60' y='68' font-size='34' text-anchor='middle' fill='white' font-family='Arial'%3EAMS%3C/text%3E%3C/svg%3E" />
+      <div>
+        <h1>Dashboard dinámico de auditoría térmica</h1>
+        <p>Base de cálculo vinculada al PDF original del cliente</p>
+      </div>
+    </div>
+    <div>
+      <label for="logoInput" style="color:white;margin-bottom:4px;">Cargar logotipo cliente</label>
+      <input id="logoInput" type="file" accept="image/*" />
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>Seguridad de acceso</h2>
+      <div class="panel-content">
+        <div class="security-note">
+          Esta versión no incluye contraseña en cliente porque no aporta protección real. Publica este archivo
+          únicamente detrás de controles de acceso del servidor (SSO, usuario/clave en backend o URL firmada).
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Acciones rápidas</h2>
+      <div class="panel-content">
+        <div class="btn-grid">
+          <a id="pdfLinkBtn" class="btn btn-blue" href="#">Descarga del pdf original</a>
+          <button id="measuresBtn" class="btn btn-burgundy">Medidas correctoras</button>
+          <button id="chartsBtn" class="btn btn-blue">Gráficos de la auditoría y resultados</button>
+          <button id="equipBtn" class="btn btn-burgundy">Equipos a instalar</button>
+          <button id="datasheetsBtn" class="btn btn-blue">Fichas técnicas</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Parámetros base del PDF original (obligatorio completar)</h2>
+      <div class="panel-content grid">
+        <div class="col-6">
+          <label for="pdfInput">Subir PDF original</label>
+          <input id="pdfInput" type="file" accept="application/pdf" />
+          <p class="hint">El enlace "Descarga del pdf original" se activará automáticamente.</p>
+        </div>
+        <div class="col-3">
+          <label for="annualLossEnergy">Pérdida energética anual (kWh/año)</label>
+          <input id="annualLossEnergy" type="number" min="0" step="1" value="500000" />
+        </div>
+        <div class="col-3">
+          <label for="annualSteamTon">Consumo anual vapor (t/año)</label>
+          <input id="annualSteamTon" type="number" min="0" step="0.1" value="3500" />
+        </div>
+        <div class="col-4">
+          <label for="steamCost">Coste vapor (€/t) — editable</label>
+          <input id="steamCost" type="number" min="0" step="0.01" value="32" />
+        </div>
+        <div class="col-4">
+          <label for="fuelType">Tipo de combustible</label>
+          <select id="fuelType">
+            <option value="gas_natural">Gas natural</option>
+            <option value="gasoil">Gasóleo</option>
+            <option value="glp">GLP</option>
+            <option value="biomasa">Biomasa</option>
+            <option value="electrico">Eléctrico</option>
+          </select>
+        </div>
+        <div class="col-4">
+          <label for="fuelCost">Coste combustible (€/kWh) — editable</label>
+          <input id="fuelCost" type="number" min="0" step="0.0001" value="0.055" />
+        </div>
+        <div class="col-4">
+          <label for="recoveryPct">Implantación de medidas (%)</label>
+          <input id="recoveryPct" type="number" min="0" max="100" step="1" value="100" />
+        </div>
+        <div class="col-4">
+          <label for="capex">Inversión total CAPEX (€)</label>
+          <input id="capex" type="number" min="0" step="100" value="85000" />
+        </div>
+        <div class="col-4">
+          <label for="aiScenario">Escenario IA (factor demanda)</label>
+          <input id="aiScenario" type="number" min="0.5" max="1.5" step="0.01" value="1" />
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Resultados económicos</h2>
+      <div class="panel-content grid">
+        <div class="col-3 kpi">
+          <small>Coste anual de pérdidas (sin medidas)</small>
+          <strong id="lossAnnualKpi">€ 0</strong>
+          <div id="riskStatus" class="status-warn">Riesgo medio</div>
+        </div>
+        <div class="col-3 kpi">
+          <small>Pérdida a 3 meses</small>
+          <strong id="loss3mKpi">€ 0</strong>
+        </div>
+        <div class="col-3 kpi">
+          <small>Pérdida a 6 meses</small>
+          <strong id="loss6mKpi">€ 0</strong>
+        </div>
+        <div class="col-3 kpi">
+          <small>Pérdida a 12 meses</small>
+          <strong id="loss12mKpi">€ 0</strong>
+        </div>
+        <div class="col-4 kpi">
+          <small>Ahorro anual recuperable (según % implantación)</small>
+          <strong id="recoverAnnualKpi">€ 0</strong>
+        </div>
+        <div class="col-4 kpi">
+          <small>Payback estimado (meses)</small>
+          <strong id="paybackKpi">0.0</strong>
+        </div>
+        <div class="col-4 kpi">
+          <small>Simulación IA (ajuste con factor demanda)</small>
+          <strong id="aiKpi">€ 0</strong>
+        </div>
+        <div class="col-12">
+          <div class="tags">
+            <span class="tag">Fórmula base pérdidas = (kWh × coste combustible) + (t vapor × coste vapor)</span>
+            <span class="tag">Recuperación = pérdidas × % implantación</span>
+            <span class="tag">Simulador IA aplica factor demanda del PDF</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Gráfico de pérdidas y recuperación</h2>
+      <div class="panel-content">
+        <canvas id="auditChart" width="1200" height="400"></canvas>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Resumen técnico / notas</h2>
+      <div class="panel-content grid">
+        <div class="col-6">
+          <label for="measuresText">Medidas correctoras</label>
+          <textarea id="measuresText" rows="6">- Aislamiento de líneas críticas
+- Optimización de purgas de vapor
+- Recuperación de calor residual</textarea>
+        </div>
+        <div class="col-6">
+          <label for="equipText">Equipos a instalar</label>
+          <textarea id="equipText" rows="6">- Economizador
+- Trampas de vapor de alta eficiencia
+- Sistema de monitorización IoT</textarea>
+        </div>
+        <div class="col-12 note">
+          Nota: para cumplimiento estricto con tu flujo, sustituye valores demo por los datos exactos del PDF original del cliente.
+          Este HTML está preparado para parametrizarse sin tocar la lógica.
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Vista previa exportable</h2>
+      <div class="panel-content grid">
+        <div class="col-8">
+          <p>Genera una vista previa descargable en PDF para revisión comercial.</p>
+          <p class="hint">El botón abre la caja de impresión del navegador para guardar como PDF.</p>
+        </div>
+        <div class="col-4">
+          <button id="previewPdfBtn" class="btn btn-burgundy">Descargar vista previa PDF</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      pdfUrl: "",
+    };
+
+    const E = (id) => document.getElementById(id);
+    const money = (n) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n || 0);
+
+    function readNum(id) {
+      const v = parseFloat(E(id).value);
+      return Number.isFinite(v) ? v : 0;
+    }
+
+    function getRiskLevel(lossAnnual) {
+      if (lossAnnual >= 200000) return { text: "Riesgo alto", className: "status-danger" };
+      if (lossAnnual >= 90000) return { text: "Riesgo medio", className: "status-warn" };
+      return { text: "Riesgo controlado", className: "status-ok" };
+    }
+
+    function compute() {
+      const annualLossEnergy = readNum("annualLossEnergy");
+      const annualSteamTon = readNum("annualSteamTon");
+      const steamCost = readNum("steamCost");
+      const fuelCost = readNum("fuelCost");
+      const recoveryPct = Math.max(0, Math.min(100, readNum("recoveryPct"))) / 100;
+      const capex = readNum("capex");
+      const aiScenario = Math.max(0.5, Math.min(1.5, readNum("aiScenario")));
+
+      const baseLoss = (annualLossEnergy * fuelCost) + (annualSteamTon * steamCost);
+      const loss3m = baseLoss * (3/12);
+      const loss6m = baseLoss * (6/12);
+      const loss12m = baseLoss;
+
+      const recoverAnnual = baseLoss * recoveryPct;
+      const paybackMonths = recoverAnnual > 0 ? (capex / recoverAnnual) * 12 : null;
+      const aiAdjusted = recoverAnnual * aiScenario;
+
+      E("lossAnnualKpi").textContent = money(baseLoss);
+      E("loss3mKpi").textContent = money(loss3m);
+      E("loss6mKpi").textContent = money(loss6m);
+      E("loss12mKpi").textContent = money(loss12m);
+      E("recoverAnnualKpi").textContent = money(recoverAnnual);
+      E("paybackKpi").textContent = Number.isFinite(paybackMonths) ? paybackMonths.toFixed(1) : "N/A";
+      E("aiKpi").textContent = money(aiAdjusted);
+
+      const risk = getRiskLevel(baseLoss);
+      const riskEl = E("riskStatus");
+      riskEl.className = risk.className;
+      riskEl.textContent = risk.text;
+
+      drawChart({ loss3m, loss6m, loss12m, recoverAnnual, aiAdjusted });
+    }
+
+    function drawChart({ loss3m, loss6m, loss12m, recoverAnnual, aiAdjusted }) {
+      const c = E("auditChart");
+      const ctx = c.getContext("2d");
+      const labels = ["Pérdida 3m", "Pérdida 6m", "Pérdida 12m", "Recuperación", "Simulación IA"];
+      const values = [loss3m, loss6m, loss12m, recoverAnnual, aiAdjusted];
+      const colors = ["#1f5fbf", "#3d78ce", "#6b99df", "#7b1734", "#a42f52"];
+
+      const w = c.width;
+      const h = c.height;
+      const pad = 52;
+      const max = Math.max(...values, 1);
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#d8e2f2";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const y = pad + ((h - pad * 2) / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(pad, y);
+        ctx.lineTo(w - pad, y);
+        ctx.stroke();
+      }
+
+      const bw = 120;
+      const gap = 50;
+      let x = pad + 26;
+
+      values.forEach((v, i) => {
+        const bh = ((h - pad * 2) * v) / max;
+        const y = h - pad - bh;
+
+        ctx.fillStyle = colors[i];
+        ctx.fillRect(x, y, bw, bh);
+
+        ctx.fillStyle = "#20304d";
+        ctx.font = "12px Arial";
+        ctx.fillText(labels[i], x, h - pad + 18);
+        ctx.fillText(money(v), x, y - 8);
+        x += bw + gap;
+      });
+    }
+
+    function setupButtons() {
+      E("measuresBtn").addEventListener("click", () => {
+        E("measuresText").scrollIntoView({ behavior: "smooth" });
+        E("measuresText").focus();
+      });
+
+      E("chartsBtn").addEventListener("click", () => {
+        E("auditChart").scrollIntoView({ behavior: "smooth" });
+      });
+
+      E("equipBtn").addEventListener("click", () => {
+        E("equipText").scrollIntoView({ behavior: "smooth" });
+        E("equipText").focus();
+      });
+
+      E("datasheetsBtn").addEventListener("click", () => {
+        alert("Añade enlaces de fichas técnicas en esta sección antes de entregar al cliente.");
+      });
+
+      E("previewPdfBtn").addEventListener("click", () => {
+        window.print();
+      });
+    }
+
+    function setupFiles() {
+      E("logoInput").addEventListener("change", (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        E("logoPreview").src = URL.createObjectURL(file);
+      });
+
+      E("pdfInput").addEventListener("change", (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        state.pdfUrl = URL.createObjectURL(file);
+        const link = E("pdfLinkBtn");
+        link.href = state.pdfUrl;
+        link.download = file.name;
+        link.textContent = `Descarga del pdf original (${file.name})`;
+      });
+    }
+
+    ["annualLossEnergy", "annualSteamTon", "steamCost", "fuelCost", "recoveryPct", "capex", "aiScenario", "fuelType"]
+      .forEach(id => E(id).addEventListener("input", compute));
+
+    setupButtons();
+    setupFiles();
+    compute();
+  </script>
+</body>
+</html>
