@@ -173,24 +173,14 @@
     .status-warn { color: var(--warn); font-weight: 700; }
     .status-danger { color: var(--danger); font-weight: 700; }
 
-    .access-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 18, 38, 0.72);
-      display: grid;
-      place-items: center;
-      z-index: 999;
+    .security-note {
+      border: 1px solid #f3d4dc;
+      background: #fff7fa;
+      border-radius: 10px;
       padding: 12px;
+      color: #5d2135;
+      font-size: .9rem;
     }
-    .access-card {
-      width: min(460px, 100%);
-      background: #fff;
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 18px 40px rgba(7, 17, 40, 0.4);
-      border: 1px solid #c9d8ef;
-    }
-    .access-card h3 { margin-top: 0; }
     .hint {
       margin-top: 8px;
       font-size: .82rem;
@@ -216,17 +206,6 @@
   </style>
 </head>
 <body>
-  <div class="access-overlay" id="accessOverlay">
-    <div class="access-card">
-      <h3>Acceso protegido para cliente</h3>
-      <p>Introduce la clave para abrir la app de auditoría térmica.</p>
-      <label for="accessKey">Clave</label>
-      <input id="accessKey" type="password" placeholder="••••••••" />
-      <button id="unlockBtn" class="btn btn-blue" style="margin-top: 10px;">Entrar</button>
-      <p class="hint" id="accessHint">La clave se define en el código (const CLIENT_PASSWORD).</p>
-    </div>
-  </div>
-
   <header class="topbar">
     <div class="brand">
       <img class="logo" id="logoPreview" alt="Logo cliente" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%230d3b8e'/%3E%3Ctext x='60' y='68' font-size='34' text-anchor='middle' fill='white' font-family='Arial'%3EAMS%3C/text%3E%3C/svg%3E" />
@@ -242,6 +221,16 @@
   </header>
 
   <main class="container">
+    <section class="panel">
+      <h2>Seguridad de acceso</h2>
+      <div class="panel-content">
+        <div class="security-note">
+          Esta versión no incluye contraseña en cliente porque no aporta protección real. Publica este archivo
+          únicamente detrás de controles de acceso del servidor (SSO, usuario/clave en backend o URL firmada).
+        </div>
+      </div>
+    </section>
+
     <section class="panel">
       <h2>Acciones rápidas</h2>
       <div class="panel-content">
@@ -390,9 +379,6 @@
   </main>
 
   <script>
-    // Configuración manual antes de compartir URL:
-    const CLIENT_PASSWORD = "CAMBIAR-ANTES-DE-ENVIAR";
-
     const state = {
       pdfUrl: "",
     };
@@ -426,7 +412,7 @@
       const loss12m = baseLoss;
 
       const recoverAnnual = baseLoss * recoveryPct;
-      const paybackMonths = recoverAnnual > 0 ? (capex / recoverAnnual) * 12 : 0;
+      const paybackMonths = recoverAnnual > 0 ? (capex / recoverAnnual) * 12 : null;
       const aiAdjusted = recoverAnnual * aiScenario;
 
       E("lossAnnualKpi").textContent = money(baseLoss);
@@ -434,7 +420,7 @@
       E("loss6mKpi").textContent = money(loss6m);
       E("loss12mKpi").textContent = money(loss12m);
       E("recoverAnnualKpi").textContent = money(recoverAnnual);
-      E("paybackKpi").textContent = paybackMonths.toFixed(1);
+      E("paybackKpi").textContent = Number.isFinite(paybackMonths) ? paybackMonths.toFixed(1) : "N/A";
       E("aiKpi").textContent = money(aiAdjusted);
 
       const risk = getRiskLevel(baseLoss);
@@ -514,18 +500,6 @@
       });
     }
 
-    function setupAccess() {
-      E("unlockBtn").addEventListener("click", () => {
-        const key = E("accessKey").value;
-        if (key === CLIENT_PASSWORD) {
-          E("accessOverlay").style.display = "none";
-        } else {
-          E("accessHint").textContent = "Clave incorrecta. Verifica con el consultor AMS/AMSTECH.";
-          E("accessHint").style.color = "#b42318";
-        }
-      });
-    }
-
     function setupFiles() {
       E("logoInput").addEventListener("change", (ev) => {
         const file = ev.target.files?.[0];
@@ -548,7 +522,6 @@
       .forEach(id => E(id).addEventListener("input", compute));
 
     setupButtons();
-    setupAccess();
     setupFiles();
     compute();
   </script>
